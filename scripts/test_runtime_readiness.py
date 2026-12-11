@@ -265,6 +265,7 @@ class ChildOwnershipTests(TestCase):
                               Path(directory), {}, Path(directory), [])
             stop.assert_called_once()
 
+    @skipUnless(m.supported(), 'POSIX WNOWAIT required')
     def test_waitid_is_nonreaping_and_mismatch_rejected(self):
         proc = SimpleNamespace(pid=123, returncode=None)
         with mock.patch.object(m.os, 'waitid', return_value=None) as waitid:
@@ -303,6 +304,7 @@ class ChildOwnershipTests(TestCase):
         kill.assert_not_called()
         proc.wait.assert_not_called()
 
+    @skipUnless(m.supported(), 'POSIX WNOWAIT required')
     def test_reaped_child_cannot_be_attached_by_reused_pid(self):
         with self.assertRaises(m.OwnershipLost), mock.patch.object(m.os, 'waitid') as waitid:
             m.observe_owned(SimpleNamespace(pid=123, returncode=0))
